@@ -1,87 +1,85 @@
-const getCpus = () => window.electronAPI.cpus()
-var chart = null;
-var lastMeasureTimes = [];
+const getCpus = () => window.electronAPI.cpus();
+const charts = [];
+const lastMeasureTimes = [];
 
-function setLastMeasureTimes(cpuList) {
-  for (let i = 0; i < cpuList.length; i++) {
-    lastMeasureTimes[i] = getCpuTimes(cpuList[i]);
-  }
-}
-
-function getDatasets() {
-  const datasets = []
-  const cpuData = getCpus()
-
-  for (let i = 0; i < cpuData.length; i++) {
-    const cpu = cpuData[i]
-    const entry = {
-      data: getCpuTimes(cpu),
-      backgroundColor: [
-        'rgba(255, 99, 132, 1)',
-        'rgba(54, 162, 235, 1)',
-        'rgba(255, 206, 86, 1)'
-      ]
-    }
-    datasets.push(entry)
-  }
-  testCpus = getCpus();
-  return datasets;
-}
-
-function updateDatasets() {
-  const cpuData = getCpus()
-  for (let i = 0; i < cpuData.length; i++) {
-    const cpu = cpuData[i]
-    chart.data.datasets[i].data = getCpuTimes(cpu);
-    chart.data.datasets[i].data[0] -= lastMeasureTimes[i][0];
-    chart.data.datasets[i].data[1] -= lastMeasureTimes[i][1];
-    chart.data.datasets[i].data[2] -= lastMeasureTimes[i][2];
-  }
-  chart.update();
-  setLastMeasureTimes(cpuData);
-}
+const COLORS = {
+  user: '#007AFF',
+  system: '#34C759',
+  idle: '#E5E5EA'
+};
 
 function getCpuTimes(cpu) {
-  return [
-    cpu.times.user,
-    cpu.times.sys,
-    cpu.times.idle,
-  ];
+  return [cpu.times.user, cpu.times.sys, cpu.times.idle];
 }
 
-function drawChart() {
-  chart = new Chart($('.chart'), {
-    type: 'doughnut',
-    data: {
-      labels: [
-        'User Time (ms)',
-        'System Time (ms)',
-        'Idle Time (ms)'
-      ],
-      datasets: getDatasets()
-    },
-    options: {
-      maintainAspectRatio: false,
-      title: {
-        display: true,
-        text: 'CPU Activity',
-        fontColor: 'rgb(250, 250, 250)',
-        fontSize: 16
+function initCharts() {
+  const cpus = getCpus();
+  const grid = document.getElementById('chart-grid');
+  const info = document.getElementById('cpu-info');
+
+  info.textContent = cpus[0].model + ' — ' + cpus.length + ' Cores';
+
+  cpus.forEach((cpu, i) => {
+    lastMeasureTimes[i] = getCpuTimes(cpu);
+
+    const cell = document.createElement('div');
+    cell.className = 'chart-cell';
+
+    const canvas = document.createElement('canvas');
+    canvas.width = 80;
+    canvas.height = 80;
+
+    const label = document.createElement('span');
+    label.className = 'core-label';
+    label.textContent = 'Core ' + (i + 1);
+
+    cell.appendChild(canvas);
+    cell.appendChild(label);
+    grid.appendChild(cell);
+
+    charts[i] = new Chart(canvas.getContext('2d'), {
+      type: 'doughnut',
+      data: {
+        labels: ['User', 'System', 'Idle'],
+        datasets: [{
+          data: [1, 1, 1],
+          backgroundColor: [COLORS.user, COLORS.system, COLORS.idle],
+          borderWidth: 0,
+          hoverBorderWidth: 0
+        }]
       },
-      legend: {
-        display: true,
-        labels: {
-          fontColor: 'rgb(250, 250, 250)',
-          fontSize: 12
-        }
+      options: {
+        cutoutPercentage: 65,
+        responsive: false,
+        maintainAspectRatio: true,
+        animation: {
+          duration: 400,
+          easing: 'easeOutQuart'
+        },
+        legend: { display: false },
+        title: { display: false },
+        tooltips: { enabled: false },
+        elements: { arc: { borderWidth: 0 } }
       }
-    }
+    });
   });
 
-  setInterval(updateDatasets, 1000);
+  setInterval(updateCharts, 1000);
 }
 
-$(() => {
-  setLastMeasureTimes(getCpus());
-  drawChart();
-})
+function updateCharts() {
+  const cpus = getCpus();
+  cpus.forEach((cpu, i) => {
+    const times = getCpuTimes(cpu);
+    const delta = [
+      times[0] - lastMeasureTimes[i][0],
+      times[1] - lastMeasureTimes[i][1],
+      times[2] - lastMeasureTimes[i][2]
+    ];
+    charts[i].data.datasets[0].data = delta;
+    charts[i].update();
+    lastMeasureTimes[i] = times;
+  });
+}
+
+document.addEventListener('DOMContentLoaded', initCharts);

@@ -8,10 +8,13 @@ let window = null
 app.once('ready', () => {
   // Create a new window
   window = new BrowserWindow({
-    width: 500,
-    height: 400,
+    width: 620,
+    height: 520,
     titleBarStyle: 'hiddenInset',
-    backgroundColor: "#111",
+    backgroundColor: "#f5f5f7",
+    transparent: true,
+    vibrancy: 'under-window',
+    backgroundMaterial: 'acrylic',
     show: false,
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),

@@ -3,25 +3,31 @@
 
 <head>
   <meta charset="utf-8">
-
   <title>Activity Monitor</title>
 
-  <!-- Stylesheets -->
-  <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css">
   <link rel="stylesheet" href="./styles.css">
 
-  <!-- Scripts -->
-  <script src="https://code.jquery.com/jquery-3.2.1.js"></script>
-  <script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/js/bootstrap.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/2.1.4/Chart.bundle.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/2.9.4/Chart.min.js"></script>
   <script src="./window.js"></script>
-
 </head>
 
 <body>
 
-  <div class="container-fluid">
-    <canvas class="chart"></canvas>
+  <div class="titlebar">
+    <span class="title">Activity Monitor</span>
+  </div>
+
+  <div class="main">
+    <div class="header">
+      <h1>CPU Usage</h1>
+      <p class="subtitle" id="cpu-info"></p>
+    </div>
+    <div class="chart-grid" id="chart-grid"></div>
+    <div class="legend">
+      <span class="legend-item"><span class="dot user"></span> User</span>
+      <span class="legend-item"><span class="dot system"></span> System</span>
+      <span class="legend-item"><span class="dot idle"></span> Idle</span>
+    </div>
   </div>
 
 </body>
