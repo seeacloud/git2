@@ -8,16 +8,17 @@ let window = null
 app.once('ready', () => {
   // Create a new window
   window = new BrowserWindow({
-    // Set the initial width to 500px
     width: 500,
-    // Set the initial height to 400px
     height: 400,
-    // set the title bar style
     titleBarStyle: 'hiddenInset',
-    // set the background color to black
     backgroundColor: "#111",
-    // Don't show the window until it's ready, this prevents any white flickering
-    show: false
+    show: false,
+    webPreferences: {
+      preload: path.join(__dirname, 'preload.js'),
+      contextIsolation: true,
+      nodeIntegration: false,
+      sandbox: false
+    }
   })
 
   window.loadURL(url.format({

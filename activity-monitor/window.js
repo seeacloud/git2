@@ -1,20 +1,20 @@
-const os = require('os')
+const getCpus = () => window.electronAPI.cpus()
 var chart = null;
 var lastMeasureTimes = [];
 
-function setLastMeasureTimes(cpus) {
-  for (let i = 0; i < cpus.length; i++) {
-    lastMeasureTimes[i] = getCpuTimes(cpus[i]);
+function setLastMeasureTimes(cpuList) {
+  for (let i = 0; i < cpuList.length; i++) {
+    lastMeasureTimes[i] = getCpuTimes(cpuList[i]);
   }
 }
 
 function getDatasets() {
   const datasets = []
-  const cpus = os.cpus()
+  const cpuData = getCpus()
 
-  for (let i = 0; i < cpus.length; i++) {
-    const cpu = cpus[i]
-    const cpuData = {
+  for (let i = 0; i < cpuData.length; i++) {
+    const cpu = cpuData[i]
+    const entry = {
       data: getCpuTimes(cpu),
       backgroundColor: [
         'rgba(255, 99, 132, 1)',
@@ -22,23 +22,23 @@ function getDatasets() {
         'rgba(255, 206, 86, 1)'
       ]
     }
-    datasets.push(cpuData)
+    datasets.push(entry)
   }
-  testCpus = os.cpus();
+  testCpus = getCpus();
   return datasets;
 }
 
 function updateDatasets() {
-  const cpus = os.cpus()
-  for (let i = 0; i < cpus.length; i++) {
-    const cpu = cpus[i]
+  const cpuData = getCpus()
+  for (let i = 0; i < cpuData.length; i++) {
+    const cpu = cpuData[i]
     chart.data.datasets[i].data = getCpuTimes(cpu);
     chart.data.datasets[i].data[0] -= lastMeasureTimes[i][0];
     chart.data.datasets[i].data[1] -= lastMeasureTimes[i][1];
     chart.data.datasets[i].data[2] -= lastMeasureTimes[i][2];
   }
   chart.update();
-  setLastMeasureTimes(cpus);
+  setLastMeasureTimes(cpuData);
 }
 
 function getCpuTimes(cpu) {
@@ -82,6 +82,6 @@ function drawChart() {
 }
 
 $(() => {
-  setLastMeasureTimes(os.cpus());
+  setLastMeasureTimes(getCpus());
   drawChart();
 })
